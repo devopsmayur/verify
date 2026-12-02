@@ -1,0 +1,12 @@
+{
+  "name": "acme-shop-verify-demo",
+  "version": "1.0.0",
+  "description": "Dependency-free demo app for an end-to-end CodeRabbit Verify walkthrough",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/",
+    "journey": "node scripts/simulate-journey.js"
+  }
+}
