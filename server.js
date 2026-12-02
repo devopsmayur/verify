@@ -99,18 +99,19 @@ const server = http.createServer(async (req, res) => {
   if (path === '/api/coupon' && req.method === 'POST') {
     const { code } = await readBody(req);
     if (!findCoupon(code)) return json(res, 200, { valid: false });
-    const totals = calculateTotals(session.cart, code);
+    session.coupon = String(code).trim().toUpperCase();
+    const totals = calculateTotals(session.cart, session.coupon);
     return json(res, 200, { valid: true, code: String(code).trim().toUpperCase(), discountCents: totals.discountCents, totalCents: totals.totalCents });
   }
 
   if (path === '/checkout' && req.method === 'GET') {
     if (!session.cart.length) return redirect(res, '/cart');
-    return send(res, 200, views.checkoutPage(session.user, calculateTotals(session.cart)));
+    return send(res, 200, views.checkoutPage(session.user, calculateTotals(session.cart, session.coupon)));
   }
 
   if (path === '/checkout/place' && req.method === 'POST') {
     if (!session.cart.length) return redirect(res, '/cart');
-    const { coupon } = await readBody(req);
+    const coupon = session.coupon;
     const totals = calculateTotals(session.cart, coupon);
     const order = {
       id: `ord_${crypto.randomBytes(4).toString('hex')}`,
@@ -122,6 +123,7 @@ const server = http.createServer(async (req, res) => {
     orders.set(order.id, order);
     session.lastOrderId = order.id;
     session.cart = [];
+    session.coupon = null;
     return redirect(res, `/checkout/confirmation?id=${order.id}`);
   }
 
